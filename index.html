@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biogas BD — Plant Sizer &amp; Savings Calculator</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <div>
+    <h1 data-i18n="app.title">Biogas BD</h1>
+    <p class="tagline" data-i18n="app.tagline">Size a biogas plant for your home, see how much gas it makes and how much LPG it replaces — fully offline.</p>
+  </div>
+  <button id="lang-btn" class="btn lang" type="button" data-i18n="lang.btn">বাংলা</button>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <button class="tab-btn active" type="button" data-tab="calc" data-i18n="tab.calc">Calculator</button>
+  <button class="tab-btn" type="button" data-tab="feedstock" data-i18n="tab.feedstock">Feedstock guide</button>
+  <button class="tab-btn" type="button" data-tab="checklist" data-i18n="tab.checklist">Maintenance</button>
+  <button class="tab-btn" type="button" data-tab="data" data-i18n="tab.data">Data</button>
+</nav>
+
+<main>
+  <!-- Calculator -->
+  <section id="tab-calc" class="tab-panel active">
+    <h2 data-i18n="calc.title">Your household</h2>
+    <form id="calc-form" onsubmit="return false;">
+      <fieldset>
+        <legend data-i18n="calc.feedTitle">Daily feedstock (kg per day)</legend>
+        <div class="field">
+          <label for="feed-cattle" data-i18n="feed.cattle">Cattle dung</label>
+          <input id="feed-cattle" type="number" min="0" max="1000" step="1" value="50">
+          <small data-i18n="feed.hint.cattle">1 cow gives about 10–15 kg dung a day.</small>
+        </div>
+        <div class="field">
+          <label for="feed-buffalo" data-i18n="feed.buffalo">Buffalo dung</label>
+          <input id="feed-buffalo" type="number" min="0" max="1000" step="1" value="0">
+          <small data-i18n="feed.hint.buffalo">1 buffalo gives about 12–18 kg dung a day.</small>
+        </div>
+        <div class="field">
+          <label for="feed-goat" data-i18n="feed.goat">Goat dung</label>
+          <input id="feed-goat" type="number" min="0" max="500" step="1" value="0">
+          <small data-i18n="feed.hint.goat">1 goat gives about 1–2 kg dung a day.</small>
+        </div>
+        <div class="field">
+          <label for="feed-poultry" data-i18n="feed.poultry">Poultry litter</label>
+          <input id="feed-poultry" type="number" min="0" max="500" step="1" value="0">
+          <small data-i18n="feed.hint.poultry">100 chickens give about 8–10 kg litter a day.</small>
+        </div>
+        <div class="field">
+          <label for="feed-kitchen" data-i18n="feed.kitchen">Kitchen waste</label>
+          <input id="feed-kitchen" type="number" min="0" max="500" step="1" value="0">
+          <small data-i18n="feed.hint.kitchen">A family of 5 makes about 1–2 kg kitchen waste a day.</small>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="calc.title">Your household</legend>
+        <div class="field">
+          <label for="household" data-i18n="calc.household">People in the household</label>
+          <input id="household" type="number" min="1" max="30" step="1" value="5">
+        </div>
+        <div class="field">
+          <label for="cooking-hours" data-i18n="calc.cooking">Cooking hours needed per day</label>
+          <input id="cooking-hours" type="number" min="0.5" max="12" step="0.5" value="4">
+        </div>
+        <div class="field">
+          <label for="plant-cost" data-i18n="calc.cost">Plant construction cost (৳)</label>
+          <input id="plant-cost" type="number" min="0" max="2000000" step="100" value="45000">
+          <small data-i18n="calc.cost.hint">Typical fixed-dome 2 m³ plant: about ৳35,000–50,000. Enter your own quote.</small>
+        </div>
+        <div class="field">
+          <label for="lpg-price" data-i18n="calc.lpg">LPG cylinder price (৳ per 12 kg cylinder)</label>
+          <input id="lpg-price" type="number" min="0" max="10000" step="10" value="1450">
+        </div>
+        <div class="field">
+          <label for="firewood-price" data-i18n="calc.firewood">Firewood price (৳ per kg, 0 if you do not buy any)</label>
+          <input id="firewood-price" type="number" min="0" max="200" step="1" value="0">
+        </div>
+      </fieldset>
+      <p id="calc-error" class="error" role="alert"></p>
+      <button id="calc-btn" class="btn primary" type="button" data-i18n="calc.btn">Calculate my plant</button>
+      <p class="hint" data-i18n="calc.recalc">Results update automatically as you type.</p>
+    </form>
+
+    <h2 data-i18n="res.title">Your plant</h2>
+    <p id="res-empty" class="empty" data-i18n="res.empty">Enter at least one feedstock above to see your plant.</p>
+    <div id="res-grid" class="res-grid" style="display:none">
+      <div class="stat"><span class="stat-label" data-i18n="res.gas">Biogas produced</span><span class="stat-value" id="res-gas">–</span><span class="stat-unit" data-i18n="res.gas.unit">m³ per day</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.digester">Digester volume needed</span><span class="stat-value" id="res-digester">–</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.recommended">Recommended standard size</span><span class="stat-value" id="res-recommended">–</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.cooking">Cooking time covered</span><span class="stat-value" id="res-cooking">–</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.coverage">of your daily cooking need</span><span class="stat-value" id="res-coverage">–</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.lpg">LPG replaced</span><span class="stat-value" id="res-lpg">–</span><span class="stat-unit" data-i18n="res.lpg.unit">12 kg cylinders per month</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.firewood">Firewood replaced</span><span class="stat-value" id="res-firewood">–</span><span class="stat-unit" data-i18n="res.firewood.unit">kg per month</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.slurry">Slurry fertiliser out</span><span class="stat-value" id="res-slurry">–</span><span class="stat-unit" data-i18n="res.slurry.unit">kg per day</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.savings">Money saved</span><span class="stat-value" id="res-savings">–</span><span class="stat-unit" data-i18n="res.savings.unit">per month</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.payback">Plant pays for itself in</span><span class="stat-value" id="res-payback">–</span><span class="stat-unit" data-i18n="res.payback.unit">months</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="res.perperson">Gas per person</span><span class="stat-value" id="res-perperson">–</span></div>
+    </div>
+    <p class="note" data-i18n="res.note">Planning estimates only — gas yield, retention time (40 days) and fuel equivalents are typical literature values, not a guarantee for any real plant.</p>
+  </section>
+
+  <!-- Feedstock guide -->
+  <section id="tab-feedstock" class="tab-panel">
+    <h2 data-i18n="feedstock.title">Feedstock guide</h2>
+    <p data-i18n="feedstock.intro">How much biogas each kilogram of fresh feedstock typically yields. Values are planning estimates from standard biogas literature.</p>
+    <table class="feed-table">
+      <thead>
+        <tr>
+          <th data-i18n="feedstock.col.feed">Feedstock</th>
+          <th data-i18n="feedstock.col.yield">Biogas yield</th>
+          <th data-i18n="feedstock.col.note">Notes</th>
+        </tr>
+      </thead>
+      <tbody id="feedstock-body"></tbody>
+    </table>
+  </section>
+
+  <!-- Maintenance checklist -->
+  <section id="tab-checklist" class="tab-panel">
+    <h2 data-i18n="checklist.title">Plant care checklist</h2>
+    <p data-i18n="checklist.intro">Tick items as you do them. Ticks are saved on this device.</p>
+    <p class="count" id="checklist-count"></p>
+    <h3 data-i18n="checklist.daily">Daily</h3>
+    <ul class="check-list" id="checklist-daily"></ul>
+    <h3 data-i18n="checklist.weekly">Weekly</h3>
+    <ul class="check-list" id="checklist-weekly"></ul>
+    <h3 data-i18n="checklist.monthly">Monthly</h3>
+    <ul class="check-list" id="checklist-monthly"></ul>
+  </section>
+
+  <!-- Data -->
+  <section id="tab-data" class="tab-panel">
+    <h2 data-i18n="scenarios.title">Saved scenarios</h2>
+    <div class="scenario-form">
+      <input id="scenario-name" type="text" maxlength="60" data-i18n-ph="scenarios.name.ph" placeholder="Scenario name, e.g. My village home">
+      <button id="scenario-save-btn" class="btn primary" type="button" data-i18n="scenarios.save">Save current inputs</button>
+    </div>
+    <p id="scenario-error" class="error" role="alert"></p>
+    <div id="scenario-list"></div>
+
+    <h2 data-i18n="data.title">Your data</h2>
+    <div class="data-actions">
+      <button id="export-btn" class="btn" type="button" data-i18n="data.export">Export JSON</button>
+      <button id="import-btn" class="btn file-btn" type="button" data-i18n="data.import">Import JSON</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <button id="erase-btn" class="btn danger" type="button" data-i18n="data.erase">Erase all data</button>
+    </div>
+    <p class="note" data-i18n="data.note">Everything is stored only in this browser (localStorage). Export a backup before erasing.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Biogas BD — offline plant sizer for Bangladeshi households. Figures are planning estimates; see README for sources.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/logic.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
